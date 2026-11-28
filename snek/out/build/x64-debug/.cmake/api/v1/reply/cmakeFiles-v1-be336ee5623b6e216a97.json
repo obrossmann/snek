@@ -906,8 +906,8 @@
 	"kind" : "cmakeFiles",
 	"paths" : 
 	{
-		"build" : "C:/Users/ondre/OneDrive/Desktop/school/vut/programko/projekt edit/snek/out/build/x64-debug",
-		"source" : "C:/Users/ondre/OneDrive/Desktop/school/vut/programko/projekt edit/snek"
+		"build" : "C:/Users/iminawe/.repos/snek/snek/out/build/x64-debug",
+		"source" : "C:/Users/iminawe/.repos/snek/snek"
 	},
 	"version" : 
 	{

@@ -61,7 +61,28 @@ void AskPlayerName()
 	}
 }
 
-void ShowLeaderboard(){}// melo by loadnout leadboard po zmacknuti 2 na start menu
+void ShowLeaderboard() {
+	system("cls");
+	cout << "=== TABULKA NEJLEPSICH SKORE ===" << endl;
+
+	ifstream inFile("leaderboard.txt");
+	if (inFile.is_open()) {
+		string name;
+		int score;
+		int rank = 1;
+		while (inFile >> score >> name) {
+			cout << rank << ". " << name << " - " << score << endl;
+			rank++;
+		}
+		inFile.close();
+	}
+	else {
+		cout << "Zatim zadne ulozene skore." << endl;
+	}
+
+	cout << "\nStiskni libovolnou klavesu pro navrat do menu...";
+	_getch();
+}
 
 void StartMenu()
 {
@@ -207,12 +228,50 @@ void Logic() {
 
 void GameOverScreen()
 {
+	SaveLeaderboard();
+
 	system("cls");
 	cout << "          GAME OVER!           " << endl;
 	cout << "Hrac: " << playerName << endl;
 	cout << "Final Score: " << score << endl;
+	_getch();
 }
 
-void SaveLeaderboard();
-// funkce na ukladani skore a jmena do txt souboru. uz jsem ti na to udelal nejakou trochu strukturu ale klidne si to udelej jinak
-// uz to ale nacte jmeno hrace pred hrou a ukaze skore na konci hry.
+void SaveLeaderboard() {
+	vector<LeaderboardEntry> entries;
+
+	ifstream inFile("leaderboard.txt");
+	if (inFile.is_open()) {
+		string name;
+		int score;
+		while (inFile >> score >> name) {
+			entries.push_back({ name, score });
+		}
+		inFile.close();
+	}
+
+	entries.push_back({ playerName, score });
+
+	for (int i = 0; i < entries.size(); i++) {
+		for (int j = i + 1; j < entries.size(); j++) {
+			if (entries[j].score > entries[i].score) {
+				LeaderboardEntry temp = entries[i];
+				entries[i] = entries[j];
+				entries[j] = temp;
+			}
+		}
+	} 
+
+	if (entries.size() > maxLeaderboardEntries) {
+		entries.resize(maxLeaderboardEntries);
+	}
+
+	ofstream outFile("leaderboard.txt");
+	if (outFile.is_open()) {
+		for (int i = 0; i < entries.size(); i++) {
+			outFile << entries[i].score << " " << entries[i].name << "\n";
+		}
+		outFile.close();
+	}
+}
+	
