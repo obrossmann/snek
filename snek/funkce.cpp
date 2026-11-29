@@ -48,7 +48,7 @@ static void SpawnFood()
 void AskPlayerName()
 {
 	system("cls");
-	cout << "Zadej jmeno: ";
+	cout << "Zadej jmeno (jednoslovne): ";
 	getline(cin, playerName);
 
 	size_t first = playerName.find_first_not_of(" \t\r\n");
@@ -66,11 +66,11 @@ void ShowLeaderboard() {
 	cout << "=== TABULKA NEJLEPSICH SKORE ===" << endl;
 
 	ifstream inFile("leaderboard.txt");
-	if (inFile.is_open()) {
+	if (inFile.is_open()) { //soubor existuje a jde otevrit
 		string name;
 		int score;
-		int rank = 1;
-		while (inFile >> score >> name) {
+		int rank = 1; //poradi se pocita pri vypisu, v souboru neni ulozene
+		while (inFile >> score >> name) { //cte dvojice score name, skonci, az funkce nema co cist (konec souboru)
 			cout << rank << ". " << name << " - " << score << endl;
 			rank++;
 		}
@@ -119,11 +119,11 @@ void Setup()
 
 void Draw(){
 	
-	for (int r = 0; r < height; r++)
+	for (int r = 0; r < height; r++) //outer loop, skenuje mrizku po radcich
 	{
-		for (int k = 0; k < width; k++)
+		for (int k = 0; k < width; k++) //inner loop, skenuje mrizku po sloupcich
 		{
-			if (r == 0 || r == height - 1 || k == 0 || k == width - 1) {
+			if (r == 0 || r == height - 1 || k == 0 || k == width - 1) { //vykresleni borderu mapy
 				cout << "#";
 			}
 			else if (k == food.x && r == food.y) {
@@ -134,47 +134,47 @@ void Draw(){
 			}
 			else {
 				bool printedBody = false;
-				for (size_t i = 1; i < snake.size(); i++) {
+				for (size_t i = 1; i < snake.size(); i++) { //pocet prvku, posledni index je size() - 1; start od 1, protoze 0 je hlava
 					if (k == snake[i].x && r == snake[i].y) {
 						cout << "o";
-						printedBody = true;
+						printedBody = true; //musi se nastavit *
 						break;
 					}
 				}
 				if (!printedBody) {
-					cout << ' ';
+					cout << ' '; //* , aby se tady nevypsala mezera navic
 				}
 			}
 		}
-		cout << endl;
+		cout << endl; //skoci na novy radek, loop skenovani se opakuje, dokud neni r a k hodno promennym width a height
 	}
 	cout << "Hrac: " << playerName << " Score: " << score << endl;
 }
 
 void Input()
 {
-	if (_kbhit()) {
-		int ch = _getch();
+	if (_kbhit()) { //ceka klavesa?
+		int ch = _getch(); //ano - precte klavesu
 
-		if (ch == 224) {
-			int arrow = _getch();
+		if (ch == 224) { //prefix specialnich klaves
+			int arrow = _getch(); //ktera sipka to byla
 
 			switch (arrow) {
-			case 72:
+			case 72: //sipka nahoru
 				if (dir != DOWN) dir = UP;
 				break;
-			case 80:
+			case 80: //sipka dolu
 				if (dir != UP) dir = DOWN;
 				break;
-			case 75:
+			case 75: //sipka doleva
 				if (dir != RIGHT) dir = LEFT;
 				break;
-			case 77:
+			case 77: //sipka doprava
 				if (dir != LEFT) dir = RIGHT;
 				break;
 			}
 		}
-	}
+	} //ne - hra pokracuje dal
 }
 
 void Logic() {
@@ -240,36 +240,39 @@ void GameOverScreen()
 void SaveLeaderboard() {
 	vector<LeaderboardEntry> entries;
 
+	//presouva data ze souboru do vektoru
 	ifstream inFile("leaderboard.txt");
-	if (inFile.is_open()) {
+	if (inFile.is_open()) { //podarilo se soubor otevrit
 		string name;
 		int score;
-		while (inFile >> score >> name) {
+		while (inFile >> score >> name) { //konci sam na konci souboru
 			entries.push_back({ name, score });
 		}
 		inFile.close();
 	}
 
-	entries.push_back({ playerName, score });
+	entries.push_back({ playerName, score }); //pridani skore z prave dohrane hry (do vektoru, ne souboru)
 
+	//porovnava i se vsemi za nim, lepsi se prohodi
 	for (int i = 0; i < entries.size(); i++) {
-		for (int j = i + 1; j < entries.size(); j++) {
+		for (int j = i + 1; j < entries.size(); j++) { //j zacina od i + 1, aby se prvek neporovnaval sam se sebou
 			if (entries[j].score > entries[i].score) {
-				LeaderboardEntry temp = entries[i];
+				LeaderboardEntry temp = entries[i]; //temp drzi hodnotu, aby se pri prepsani neztratila
 				entries[i] = entries[j];
 				entries[j] = temp;
 			}
 		}
 	} 
 
-	if (entries.size() > maxLeaderboardEntries) {
-		entries.resize(maxLeaderboardEntries);
+	if (entries.size() > maxLeaderboardEntries) { //max 10 entries
+		entries.resize(maxLeaderboardEntries); //nejhorsi se zahazuji
 	}
 
+	//presouva data z vektoru zpet do souboru
 	ofstream outFile("leaderboard.txt");
 	if (outFile.is_open()) {
 		for (int i = 0; i < entries.size(); i++) {
-			outFile << entries[i].score << " " << entries[i].name << "\n";
+			outFile << entries[i].score << " " << entries[i].name << "\n"; //zapise data do souboru ve formatu score name
 		}
 		outFile.close();
 	}
